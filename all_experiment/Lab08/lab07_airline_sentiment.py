@@ -1,4 +1,4 @@
-﻿"""Lab 8: Airline Tweet Sentiment Classification.
+"""Lab 8: Airline Tweet Sentiment Classification.
 Install: python -m pip install pandas numpy scikit-learn matplotlib
 Run: python lab08_airline_sentiment.py
 Default CSV: all_datasets/lab07-Tweets.csv
@@ -19,26 +19,13 @@ SEED = 42
 
 # Locate project root, whether VS Code starts in the project folder
 # or in all_experiments.
-_candidates = [
-    Path.cwd(),
-    Path.cwd().parent,
-    Path(__file__).resolve().parent,
-    Path(__file__).resolve().parent.parent,
-]
-
-ROOT = next(
-    (p.resolve() for p in _candidates if (p / "all_datasets").is_dir()),
-    Path(__file__).resolve().parent.parent
-)
-
-DATA = ROOT / "all_datasets"
-RESULTS = ROOT / "result" / "lab08"
+ROOT = Path(__file__).resolve().parent
+DATA = ROOT / "data"
+RESULTS = ROOT / "results"
 
 RESULTS.mkdir(parents=True, exist_ok=True)
 
 DATA_FILE = DATA / "lab07-Tweets.csv"
-if not DATA_FILE.exists():
-    DATA_FILE = ROOT / "Lab08" / "lab07-Tweets.csv"
 
 def clean_text(x):
     x = re.sub(r"https?://\S+|www\\.\S+", " URL ", str(x), flags=re.I)

@@ -43,12 +43,7 @@ from sklearn.tree import DecisionTreeClassifier, export_text
 def parse_args() -> argparse.Namespace:
     """Parse command-line options."""
     script_dir = Path(__file__).resolve().parent
-    default_candidates = [
-        Path.cwd() / "all_datasets" / "lab05-sensor_readings_24.csv",
-        script_dir / "all_datasets" / "lab05-sensor_readings_24.csv",
-        script_dir.parent / "all_datasets" / "lab05-sensor_readings_24.csv",
-    ]
-    default_data = next((p for p in default_candidates if p.exists()), default_candidates[0])
+    default_data = script_dir / "data" / "lab05-sensor_readings_24.csv"
 
     parser = argparse.ArgumentParser(
         description="Train and evaluate the Lab 5 sensor-to-action robot controller."
@@ -62,7 +57,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--results",
         type=Path,
-        default=Path.cwd() / "results" / "lab05",
+        default=script_dir / "results",
         help="Directory where CSV reports, rules, and plots will be saved.",
     )
     return parser.parse_args()
@@ -83,7 +78,7 @@ def main() -> int:
     if not data_path.is_file():
         print(f"ERROR: Dataset not found:\n  {data_path}", file=sys.stderr)
         print(
-            "\nPlace 'lab05-sensor_readings_24.csv' inside an 'all_datasets' folder, "
+            "\nPlace 'lab05-sensor_readings_24.csv' inside the lab06/data folder, "
             "or run with:\n"
             '  python lab05_robotics_sensor_control.py --data "FULL/PATH/TO/lab05-sensor_readings_24.csv"',
             file=sys.stderr,

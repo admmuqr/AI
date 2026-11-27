@@ -1,10 +1,10 @@
-﻿"""Lab 4 of 8 â€” Fuzzy Logic and ANFIS with Air-Quality Data
+"""Lab 4 of 8 â€” Fuzzy Logic and ANFIS with Air-Quality Data
 Run this directly in VS Code: click "Run Python File" (top-right play button)
 or type `python lab04_fuzzy_anfis.py` in the integrated terminal.
 
-Expected location: all_experiments/lab04_fuzzy_anfis.py
-Needs:             all_datasets/lab04-AirQuality.csv
-Saves evidence to: results/lab04/
+Expected location: all_experiment/lab04/lab04_fuzzy_anfis.py
+Needs:             data/lab04-AirQuality.csv
+Saves evidence to: results/
 """
 from itertools import product
 from pathlib import Path
@@ -21,9 +21,9 @@ from sklearn.preprocessing import StandardScaler
 pd.set_option("display.width", 200)                # show every column in the terminal
 pd.set_option("display.max_columns", None)
 
-ROOT = Path(__file__).resolve().parent.parent      # the AI course folder
-DATA = ROOT / "all_datasets"
-RESULTS = ROOT / "result" / "lab04"
+ROOT = Path(__file__).resolve().parent
+DATA = ROOT / "data"
+RESULTS = ROOT / "results"
 RESULTS.mkdir(parents=True, exist_ok=True)
 
 

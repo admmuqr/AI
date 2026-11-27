@@ -2,8 +2,8 @@
 Lab 06 — NLP Foundations: Handwriting OCR Evaluation
 Python conversion of lab06_handwriting_ocr_worked.ipynb.
 
-Run from lab07:
-    python all_experiment/lab06_handwriting_ocr_worked.py
+Run from this lab folder:
+    python lab06_handwriting_ocr_worked.py
 
 Python packages:
     python -m pip install numpy pandas matplotlib pillow pytesseract
@@ -53,9 +53,9 @@ def display(value):
     else:
         print(value)
 
-ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "all_datasets"
-RESULTS = ROOT / "result" / "lab06"
+ROOT = Path(__file__).resolve().parent
+DATA = ROOT / "data"
+RESULTS = ROOT / "results"
 RESULTS.mkdir(parents=True, exist_ok=True)
 
 # Accept mildly truncated photographs and record any OCR-engine failure per image.

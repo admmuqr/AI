@@ -2,7 +2,7 @@
 Run this directly in VS Code: click "Run Python File" (top-right play button)
 or type `python lab03_search_engineering.py` in the integrated terminal.
 
-Expected location: all_experiments/lab03_search_engineering.py
+Expected location: all_experiment/lab03/lab03_search_engineering.py
 (next to the utils/ folder, so `import utils` works)
 """
 import subprocess
@@ -19,10 +19,10 @@ from utils import SearchResult, bfs, dfs, ucs, gbfs, astar, haversine_km, load_o
 pd.set_option("display.width", 200)                # show every column in the terminal
 pd.set_option("display.max_columns", None)
 
-HERE = Path(__file__).resolve().parent             # the all_experiments folder
+HERE = Path(__file__).resolve().parent             # this lab folder
 ROOT = HERE.parent                                 # the AI course folder
-DATA = ROOT / "all_datasets"
-RESULTS = ROOT / "results" / "lab03"
+DATA = ROOT / "lab02" / "data"
+RESULTS = HERE / "results"
 RESULTS.mkdir(parents=True, exist_ok=True)
 
 
@@ -141,5 +141,5 @@ plt.tight_layout()
 plt.savefig(RESULTS / "benchmark_expansions.png", dpi=160)
 
 print("Saved:", sorted(p.name for p in RESULTS.iterdir()))
-print("Terminal command (from all_experiments): python -m pytest utils -q")
+print("Terminal command (from lab03): python -m pytest utils -q")
 print("\nLab 3 complete.")
