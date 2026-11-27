@@ -1,4 +1,4 @@
-"""Lab 4 of 8 — Fuzzy Logic and ANFIS with Air-Quality Data
+﻿"""Lab 4 of 8 â€” Fuzzy Logic and ANFIS with Air-Quality Data
 Run this directly in VS Code: click "Run Python File" (top-right play button)
 or type `python lab04_fuzzy_anfis.py` in the integrated terminal.
 
@@ -23,12 +23,12 @@ pd.set_option("display.max_columns", None)
 
 ROOT = Path(__file__).resolve().parent.parent      # the AI course folder
 DATA = ROOT / "all_datasets"
-RESULTS = ROOT / "results" / "lab04"
+RESULTS = ROOT / "result" / "lab04"
 RESULTS.mkdir(parents=True, exist_ok=True)
 
 
 # ---------------------------------------------------------------------------
-# %% Question 1 — Clean the data
+# %% Question 1 â€” Clean the data
 # ---------------------------------------------------------------------------
 print("\n=== Question 1: Clean the data ===")
 # The file uses ';' between columns and ',' as the decimal point.
@@ -48,7 +48,7 @@ plt.close()
 
 
 # ---------------------------------------------------------------------------
-# %% Question 2 — Build the fuzzy controller (Mamdani)
+# %% Question 2 â€” Build the fuzzy controller (Mamdani)
 # ---------------------------------------------------------------------------
 print("\n=== Question 2: Build the fuzzy controller ===")
 
@@ -110,7 +110,7 @@ print("Try it yourself: 28 deg C, 60 % humidity ->", round(ventilation(28, 60), 
 
 
 # ---------------------------------------------------------------------------
-# %% Question 3 — Validate the rule base
+# %% Question 3 â€” Validate the rule base
 # ---------------------------------------------------------------------------
 print("\n=== Question 3: Validate the rule base ===")
 fixed = pd.DataFrame({"T_C": [10, 20, 35, 25, 40], "RH_pct": [30, 50, 50, 80, 80],
@@ -132,7 +132,7 @@ plt.close()
 
 
 # ---------------------------------------------------------------------------
-# %% Question 4 — Prepare the ANFIS task
+# %% Question 4 â€” Prepare the ANFIS task
 # ---------------------------------------------------------------------------
 print("\n=== Question 4: Prepare the ANFIS task ===")
 task = df[["CO(GT)", "PT08.S1(CO)", "PT08.S2(NMHC)"]].dropna()      # complete rows only
@@ -151,7 +151,7 @@ print({"usable_rows": len(task), "train": len(train), "validation": len(val), "t
 
 
 # ---------------------------------------------------------------------------
-# %% Question 5 — Fit two model classes (linear baseline and Sugeno ANFIS)
+# %% Question 5 â€” Fit two model classes (linear baseline and Sugeno ANFIS)
 # ---------------------------------------------------------------------------
 print("\n=== Question 5: Fit two model classes ===")
 
@@ -234,7 +234,7 @@ print(f"Selected by validation RMSE: ANFIS-{best_n}MF")
 
 
 # ---------------------------------------------------------------------------
-# %% Question 6 — Evaluate once on the test data
+# %% Question 6 â€” Evaluate once on the test data
 # ---------------------------------------------------------------------------
 print("\n=== Question 6: Evaluate once on the test data ===")
 fig, axes = plt.subplots(1, 2, figsize=(9, 4), sharex=True, sharey=True)
@@ -252,3 +252,4 @@ improvement = 1 - by_model.loc[f"ANFIS-{best_n}MF", "test_rmse"] / by_model.loc[
 print(f"Test RMSE improvement over linear regression: {improvement:.1%}")
 print("Saved:", sorted(p.name for p in RESULTS.iterdir()))
 print("\nLab 4 complete.") 
+
