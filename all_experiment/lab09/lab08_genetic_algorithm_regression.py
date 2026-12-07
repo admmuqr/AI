@@ -17,11 +17,22 @@ from sklearn.preprocessing import StandardScaler
 
 # ---------------------------------------------------------------------
 # 0. Locate project folders
-# Uses the data and results folders inside lab09.
+# Works when VS Code starts in the project root or all_experiments.
 # ---------------------------------------------------------------------
-ROOT = Path(__file__).resolve().parent
-DATA = ROOT / "data"
-RESULTS = ROOT / "results"
+_candidates = [
+    Path.cwd(),
+    Path.cwd().parent,
+    Path(__file__).resolve().parent,
+    Path(__file__).resolve().parent.parent,
+]
+
+ROOT = next(
+    (p.resolve() for p in _candidates if (p / "all_datasets").is_dir()),
+    Path(__file__).resolve().parent.parent,
+)
+
+DATA = ROOT / "all_datasets"
+RESULTS = ROOT / "results" / "lab08"
 RESULTS.mkdir(parents=True, exist_ok=True)
 
 DATA_FILE = DATA / "lab08-insurance.csv"
@@ -32,7 +43,7 @@ def check_dataset():
     if not DATA_FILE.exists():
         raise FileNotFoundError(
             f"\nDataset not found:\n{DATA_FILE}\n\n"
-            "Place lab08-insurance.csv inside the lab09/data folder."
+            "Place lab08-insurance.csv inside the all_datasets folder."
         )
 
     df = pd.read_csv(DATA_FILE)

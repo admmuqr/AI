@@ -1,10 +1,10 @@
-"""Lab 4 of 8 â€” Fuzzy Logic and ANFIS with Air-Quality Data
+"""Lab 4 of 8 — Fuzzy Logic and ANFIS with Air-Quality Data
 Run this directly in VS Code: click "Run Python File" (top-right play button)
 or type `python lab04_fuzzy_anfis.py` in the integrated terminal.
 
-Expected location: all_experiment/lab04/lab04_fuzzy_anfis.py
-Needs:             data/lab04-AirQuality.csv
-Saves evidence to: results/
+Expected location: all_experiments/lab04_fuzzy_anfis.py
+Needs:             all_datasets/lab04-AirQuality.csv
+Saves evidence to: results/lab04/
 """
 from itertools import product
 from pathlib import Path
@@ -21,15 +21,16 @@ from sklearn.preprocessing import StandardScaler
 pd.set_option("display.width", 200)                # show every column in the terminal
 pd.set_option("display.max_columns", None)
 
-ROOT = Path(__file__).resolve().parent
-DATA = ROOT / "data"
-RESULTS = ROOT / "results"
+ROOT = Path(__file__).resolve().parent.parent      # the AI course folder
+DATA = ROOT / "all_datasets"
+RESULTS = ROOT / "results" / "lab04"
 RESULTS.mkdir(parents=True, exist_ok=True)
 
 
 # ---------------------------------------------------------------------------
-# %% Question 1 â€” Clean the data
+# %% Question 1 — Clean the data
 # ---------------------------------------------------------------------------
+#will use the lower three to calculate carbon monoxide, if one of them the value is missing the whole row of that particular data will be removed
 print("\n=== Question 1: Clean the data ===")
 # The file uses ';' between columns and ',' as the decimal point.
 df = pd.read_csv(DATA / "lab04-AirQuality.csv", sep=";", decimal=",")
@@ -48,16 +49,19 @@ plt.close()
 
 
 # ---------------------------------------------------------------------------
-# %% Question 2 â€” Build the fuzzy controller (Mamdani)
+# %% Question 2 — Build the fuzzy controller (Mamdani)
 # ---------------------------------------------------------------------------
 print("\n=== Question 2: Build the fuzzy controller ===")
 
 
 def trimf(x, a, b, c):
     """Triangle with feet a and c and peak b. a == b or b == c makes a shoulder."""
+    # make it as shoulder then points a = b or b = c 
+    # a == b is left shoulder, b == c is right shoulder
     x = np.asarray(x, dtype=float)
     left = np.ones_like(x) if a == b else np.clip((x - a) / (b - a), 0, 1)
     right = np.ones_like(x) if b == c else np.clip((c - x) / (c - b), 0, 1)
+    # smtg below 0 then push it to 0 and smtg above 1 then push it to 1
     return np.minimum(left, right)
 
 
@@ -72,6 +76,7 @@ V_sets = {"low": trimf(V_range, 0, 0, 45), "medium": trimf(V_range, 25, 50, 75),
 def degree(universe, membership, value):
     """Membership degree of one crisp value."""
     return float(np.interp(value, universe, membership))
+    # interp is a function that interpolates the value between the universe and the membership
 
 
 def ventilation(temperature, humidity):
@@ -96,8 +101,10 @@ fig, axes = plt.subplots(1, 3, figsize=(12, 3.4))
 for ax, (title, universe, sets) in zip(axes, [("Temperature", T_range, T_sets),
                                               ("Humidity", RH_range, RH_sets),
                                               ("Ventilation", V_range, V_sets)]):
+                                              # in zip folder
     for name, membership in sets.items():
         ax.plot(universe, membership, label=name)
+        # plot these two plots that are accumulated together (the two plots are the same but the x axis is different)
     ax.set_title(title)
     ax.legend()
 plt.tight_layout()
@@ -110,17 +117,20 @@ print("Try it yourself: 28 deg C, 60 % humidity ->", round(ventilation(28, 60), 
 
 
 # ---------------------------------------------------------------------------
-# %% Question 3 â€” Validate the rule base
+# %% Question 3 — Validate the rule base
 # ---------------------------------------------------------------------------
 print("\n=== Question 3: Validate the rule base ===")
 fixed = pd.DataFrame({"T_C": [10, 20, 35, 25, 40], "RH_pct": [30, 50, 50, 80, 80],
                       "expected": ["low", "medium", "high", "high", "high"]})
+                      # fixed is a table that contains the temperature and humidity and the expected ventilation
 fixed["ventilation_pct"] = [ventilation(t, h) for t, h in zip(fixed.T_C, fixed.RH_pct)]
 fixed.to_csv(RESULTS / "fuzzy_fixed_points.csv", index=False)
 print(fixed.round(1))
 
 temperatures, humidities = np.linspace(0, 45, 46), np.linspace(10, 90, 41)
 surface = np.array([[ventilation(t, h) for t in temperatures] for h in humidities])
+# surface is a 2D array that contains the ventilation for each temperature and humidity
+# then the surface area will change the color of the plot
 
 fig, ax = plt.subplots(figsize=(7, 4.5))
 contour = ax.contourf(temperatures, humidities, surface, levels=15)
@@ -132,15 +142,24 @@ plt.close()
 
 
 # ---------------------------------------------------------------------------
-# %% Question 4 â€” Prepare the ANFIS task
+# %% Question 4 — Prepare the ANFIS task
 # ---------------------------------------------------------------------------
+# we are using sugeno (there are two mamdani and sugeno)
+# mamdani give the centroid and particular shape while sugeno give the linear equation (a output og coefficient)
+# sugeno can be used for machine learning because we have formula (coefficient)
+
+# 1. fuzzify, rule strength ( a combination is calculated here), normalise, rule output, and aggregrate 
+# ANFIS = adaptive neuro-fuzzy inference system
+
 print("\n=== Question 4: Prepare the ANFIS task ===")
 task = df[["CO(GT)", "PT08.S1(CO)", "PT08.S2(NMHC)"]].dropna()      # complete rows only
 X = task[["PT08.S1(CO)", "PT08.S2(NMHC)"]].to_numpy()
 y = task["CO(GT)"].to_numpy()
 
 train, rest = train_test_split(np.arange(len(task)), test_size=0.30, random_state=42)
+# 30 percent goes to rest, only 70 percent used for training
 val, test = train_test_split(rest, test_size=0.50, random_state=42)
+# here split again 50 percent from 30 so mean evaluation = 15, test = 15 
 split = pd.Series("train", index=task.index, name="split")
 split.iloc[val], split.iloc[test] = "validation", "test"
 split.rename_axis("source_row").to_csv(RESULTS / "split.csv")
@@ -151,7 +170,7 @@ print({"usable_rows": len(task), "train": len(train), "validation": len(val), "t
 
 
 # ---------------------------------------------------------------------------
-# %% Question 5 â€” Fit two model classes (linear baseline and Sugeno ANFIS)
+# %% Question 5 — Fit two model classes (linear baseline and Sugeno ANFIS)
 # ---------------------------------------------------------------------------
 print("\n=== Question 5: Fit two model classes ===")
 
@@ -234,7 +253,7 @@ print(f"Selected by validation RMSE: ANFIS-{best_n}MF")
 
 
 # ---------------------------------------------------------------------------
-# %% Question 6 â€” Evaluate once on the test data
+# %% Question 6 — Evaluate once on the test data
 # ---------------------------------------------------------------------------
 print("\n=== Question 6: Evaluate once on the test data ===")
 fig, axes = plt.subplots(1, 2, figsize=(9, 4), sharex=True, sharey=True)
@@ -252,4 +271,3 @@ improvement = 1 - by_model.loc[f"ANFIS-{best_n}MF", "test_rmse"] / by_model.loc[
 print(f"Test RMSE improvement over linear regression: {improvement:.1%}")
 print("Saved:", sorted(p.name for p in RESULTS.iterdir()))
 print("\nLab 4 complete.") 
-

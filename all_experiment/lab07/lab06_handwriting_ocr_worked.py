@@ -2,29 +2,34 @@
 Lab 06 — NLP Foundations: Handwriting OCR Evaluation
 Python conversion of lab06_handwriting_ocr_worked.ipynb.
 
-Run from this lab folder:
+Run from the course project folder:
+    python all_experiments/lab06_handwriting_ocr_worked.py
+
+Or change to all_experiments first:
+    cd all_experiments
     python lab06_handwriting_ocr_worked.py
 
 Python packages:
     python -m pip install numpy pandas matplotlib pillow pytesseract
 
 Live OCR additionally requires the Tesseract OCR application.
-Expected beside this script: doctor_handwriting_labels.csv, the 89 source JPEGs, and the 89 preprocessed PNGs.
+Expected data archive:
+    all_datasets/lab06-ocr-handwritten-prescription.zip
 """
 
 # # Lab 06 — NLP Foundations: Handwriting OCR Evaluation
 #
 # **Objective.** Benchmark Tesseract on 89 labelled medicine-name images, test one controlled preprocessing pipeline, and classify the failures.
 #
-# **Data.** The label CSV and source JPEGs are beside this script.
+# **Data.** `all_datasets/lab06-ocr-handwritten-prescription.zip`.
 #
-# **Evidence.** Predictions, metrics, processed images, and failure analysis are saved beside this script.
+# **Evidence.** Predictions, metrics, preprocessed images, and failure analysis in `results/lab06/`.
 #
 # **Prerequisite.** Live OCR needs the Tesseract engine; if it is unavailable, the notebook clearly uses the validated predictions included with the course package.
 #
 # **Workflow**
 #
-# 1. Validate the images.
+# 1. Validate the archive.
 # 2. Run the raw-image OCR baseline.
 # 3. Measure recognition quality.
 # 4. Build one preprocessing pipeline.
@@ -35,6 +40,7 @@ Expected beside this script: doctor_handwriting_labels.csv, the 89 source JPEGs,
 
 import re
 import shutil
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -53,9 +59,17 @@ def display(value):
     else:
         print(value)
 
-ROOT = Path(__file__).resolve().parent
-DATA = ROOT / "data"
-RESULTS = ROOT / "results"
+# Locate the project root whether VS Code starts in the project folder
+# or in all_experiments.
+_candidates = [
+    Path.cwd(),
+    Path.cwd().parent,
+    Path(__file__).resolve().parent,
+    Path(__file__).resolve().parent.parent,
+]
+ROOT = next((p.resolve() for p in _candidates if (p / "all_datasets").is_dir()), Path.cwd().parent.resolve())
+DATA = ROOT / "all_datasets"
+RESULTS = ROOT / "results" / "lab06"
 RESULTS.mkdir(parents=True, exist_ok=True)
 
 # Accept mildly truncated photographs and record any OCR-engine failure per image.
@@ -72,12 +86,15 @@ if OCR_MODE == "live":
 else:
     print("OCR mode: cached | install Tesseract and restart the kernel for a live rerun")
 
-# ## Question 1 — Validate the images
+# ## Question 1 — Validate the archive
 #
-# Load the label file and check that all 89 labelled images
+# Extract the archive next to itself, load the label file, check that all 89 labelled images
 # exist exactly once, report the number of unique labels, and show a 3-by-3 sample grid.
 
 IMAGES = DATA / "lab06-ocr-handwritten-prescription"
+if not IMAGES.exists():
+    zipfile.ZipFile(DATA / "lab06-ocr-handwritten-prescription.zip").extractall(IMAGES)
+
 labels = pd.read_csv(IMAGES / "doctor_handwriting_labels.csv")
 labels["path"] = [IMAGES / "img" / "img" / name for name in labels.filename]
 assert len(labels) == 89 and labels.filename.is_unique and all(p.exists() for p in labels.path)
@@ -198,7 +215,7 @@ display(pd.DataFrame([summarise(baseline)]).round(4))
 #
 # Convert each image to grayscale, add a 20-pixel white border, cap the width at 1,200 pixels,
 # and enlarge by 1.5x with bicubic resampling. Save the results under
-# this folder. The OCR configuration does not change.
+# `results/lab06/preprocessed/`. The OCR configuration does not change.
 
 def preprocess(path, output):
     image = ImageOps.exif_transpose(load_image(path)).convert("L")
@@ -258,7 +275,7 @@ display(errors[["truth", "prediction", "failure_type"]])
 
 fig, axes = plt.subplots(2, 3, figsize=(11, 5.5))
 for ax, row in zip(axes.flat, errors.head(6).itertuples()):
-    ax.imshow(load_image(IMAGES / row.filename))
+    ax.imshow(load_image(IMAGES / "img" / "img" / row.filename))
     ax.set_title(f"Reference: {row.truth}\nOCR: {row.prediction[:28]}", fontsize=8)
     ax.axis("off")
 plt.tight_layout()
@@ -278,6 +295,6 @@ print("Saved:", sorted(p.name for p in RESULTS.iterdir() if p.is_file()))
 # ## Submission checklist
 #
 # - Restart the kernel and run all cells without errors.
-# - Submit this executed notebook and the generated this folder folder.
+# - Submit this executed notebook and the generated `results/lab06/` folder.
 # - Report the OCR mode and, for a live run, the Tesseract version.
 # - State which OCR stage improved, which failure remained, and why this pipeline is not suitable for autonomous clinical transcription.
